@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คำนวณเรทเงิน & ราคาไอเทม Zone4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-xl">
+    <h1 class="text-2xl font-bold text-center text-amber-400 mb-1">Zone4 Calculator</h1>
+    <p class="text-center text-slate-400 text-sm mb-5">เรทปัจจุบัน: 1M (1,000,000 Zen) = <span id="rateDisplay">150</span> บาท</p>
+
+    <!-- ตั้งค่าเรทราคา -->
+    <div class="mb-5 bg-slate-900/70 p-3 rounded-xl border border-slate-700 flex justify-between items-center">
+      <label class="text-sm text-slate-300">เรทเงิน M (บาท / 1M):</label>
+      <input type="number" id="rateInput" value="150" oninput="recalcAll()" 
+        class="w-24 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-right text-amber-400 font-semibold focus:outline-none focus:border-amber-400">
+    </div>
+
+    <!-- แถบเลือกโหมด -->
+    <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl mb-5 border border-slate-700">
+      <button id="tabZen" onclick="switchTab('zen')" class="py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-900 transition">
+        คำนวณแลกเงิน (Zen/THB)
+      </button>
+      <button id="tabItem" onclick="switchTab('item')" class="py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">
+        คำนวณราคาสินค้า/ไอเทม
+      </button>
+    </div>
+
+    <!-- ================= โหมด 1: คำนวณแลกเงิน ================= -->
+    <div id="sectionZen">
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-slate-300 mb-1">จำนวนเงินในเกม (ใส่เลขเต็ม หรือ K / M)</label>
+        <div class="relative">
+          <input type="text" id="zenInput" placeholder="เช่น 200000, 50k, 1.5m" oninput="calcFromZen()"
+            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-lg text-white focus:outline-none focus:border-amber-400">
+          <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-semibold">ZEN</span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-400 mt-1.5 px-1">
+          <span>ยอดเต็ม: <span id="exactZen" class="text-slate-200 font-medium">0</span> Zen</span>
+          <span>คิดเป็น: <span id="exactM" class="text-amber-400 font-medium">0</span> M</span>
+        </div>
+      </div>
+
+      <!-- ปุ่มลัดหลักหมื่น หลักแสน หลักล้าน -->
+      <div class="grid grid-cols-5 gap-1.5 mb-5">
+        <button onclick="setQuickZen('50000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">50K</button>
+        <button onclick="setQuickZen('100000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">100K</button>
+        <button onclick="setQuickZen('200000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">200K</button>
+        <button onclick="setQuickZen('500000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">500K</button>
+        <button onclick="setQuickZen('1000000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">1M</button>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-sm font-medium text-slate-300 mb-1">จำนวนเงินนอก (บาท)</label>
+        <div class="relative">
+          <input type="number" id="thbInput" placeholder="เช่น 30 หรือ 150" step="any" oninput="calcFromThb()"
+            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-lg text-emerald-400 font-semibold focus:outline-none focus:border-emerald-400">
+          <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-semibold">THB</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= โหมด 2: คำนวณราคาสินค้า ================= -->
+    <div id="sectionItem" class="hidden">
+      <div class="mb-3">
+        <label class="block text-sm font-medium text-slate-300 mb-1">ชื่อไอเทม / สินค้า (ไม่บังคับ)</label>
+        <input type="text" id="itemName" placeholder="เช่น ชุดเซ็ต, กล่องสุ่ม, หินตีบวก" oninput="calcItem()"
+          class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-slate-300 mb-1">ราคาในเกม (ต่อชิ้น)</label>
+          <input type="text" id="itemPrice" value="200k" placeholder="เช่น 200k หรือ 200000" oninput="calcItem()"
+            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1">จำนวน (ชิ้น)</label>
+          <input type="number" id="itemQty" value="1" min="1" oninput="calcItem()"
+            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-base text-center text-white focus:outline-none focus:border-amber-400">
+        </div>
+      </div>
+
+      <!-- กล่องสรุปราคาสินค้า -->
+      <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-4 mb-5">
+        <div class="flex justify-between text-sm text-slate-400 mb-1">
+          <span>ราคาในเกมรวม:</span>
+          <span id="itemTotalZen" class="text-slate-200 font-medium">200,000 Zen (0.2M)</span>
+        </div>
+        <div class="flex justify-between items-baseline mt-2 pt-2 border-t border-slate-800">
+          <span class="text-sm text-slate-300">คิดเป็นเงินนอก:</span>
+          <span class="text-2xl font-bold text-emerald-400"><span id="itemTotalThb">30</span> <span class="text-sm font-normal">บาท</span></span>
+        </div>
+      </div>
+
+      <button onclick="copyItemSummary()" id="copyBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-sm font-semibold mb-2 transition">
+        คัดลอกข้อความสรุปราคาส่งลูกค้า
+      </button>
+    </div>
+
+    <button onclick="resetAll()" class="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 py-2 rounded-xl text-sm font-medium transition mt-1">
+      ล้างค่าทั้งหมด
+    </button>
+  </div>
+
+  <script>
+    let currentRate = 150;
+
+    // ฟังก์ชันแปลงข้อความ (รองรับ 200000, 200k, 1.5m) ให้เป็นหน่วย Zen เต็ม
+    function parseZenValue(inputStr) {
+      if (!inputStr) return NaN;
+      let str = inputStr.toString().toLowerCase().replace(/,/g, '').trim();
+      let multiplier = 1;
+
+      if (str.endsWith('m')) {
+        multiplier = 1000000;
+        str = str.slice(0, -1);
+      } else if (str.endsWith('k')) {
+        multiplier = 1000;
+        str = str.slice(0, -1);
+      }
+
+      const num = parseFloat(str);
+      return isNaN(num) ? NaN : num * multiplier;
+    }
+
+    function switchTab(tab) {
+      const isZen = tab === 'zen';
+      document.getElementById('sectionZen').classList.toggle('hidden', !isZen);
+      document.getElementById('sectionItem').classList.toggle('hidden', isZen);
+
+      document.getElementById('tabZen').className = isZen 
+        ? 'py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-900 transition'
+        : 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+      
+      document.getElementById('tabItem').className = !isZen 
+        ? 'py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-900 transition'
+        : 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+    }
+
+    function recalcAll() {
+      currentRate = parseFloat(document.getElementById('rateInput').value) || 0;
+      document.getElementById('rateDisplay').innerText = currentRate;
+      calcFromZen();
+      calcItem();
+    }
+
+    // --- โหมดคำนวณแลกเงิน ---
+    function calcFromZen() {
+      const zen = parseZenValue(document.getElementById('zenInput').value);
+      if (isNaN(zen)) {
+        document.getElementById('thbInput').value = '';
+        document.getElementById('exactZen').innerText = '0';
+        document.getElementById('exactM').innerText = '0';
+        return;
+      }
+      const m = zen / 1000000;
+      const thb = m * currentRate;
+      
+      document.getElementById('exactZen').innerText = Math.round(zen).toLocaleString();
+      document.getElementById('exactM').innerText = Number(m.toFixed(4));
+      document.getElementById('thbInput').value = Number(thb.toFixed(2));
+    }
+
+    function calcFromThb() {
+      const thb = parseFloat(document.getElementById('thbInput').value);
+      if (isNaN(thb) || currentRate === 0) {
+        document.getElementById('zenInput').value = '';
+        document.getElementById('exactZen').innerText = '0';
+        document.getElementById('exactM').innerText = '0';
+        return;
+      }
+      const m = thb / currentRate;
+      const zen = Math.round(m * 1000000);
+
+      document.getElementById('zenInput').value = zen;
+      document.getElementById('exactZen').innerText = zen.toLocaleString();
+      document.getElementById('exactM').innerText = Number(m.toFixed(4));
+    }
+
+    function setQuickZen(val) {
+      document.getElementById('zenInput').value = val;
+      calcFromZen();
+    }
+
+    // --- โหมดคำนวณราคาสินค้า ---
+    function calcItem() {
+      const unitZen = parseZenValue(document.getElementById('itemPrice').value);
+      const qty = parseInt(document.getElementById('itemQty').value) || 0;
+
+      if (isNaN(unitZen) || qty <= 0) {
+        document.getElementById('itemTotalZen').innerText = '0 Zen (0M)';
+        document.getElementById('itemTotalThb').innerText = '0';
+        return;
+      }
+
+      const totalZen = unitZen * qty;
+      const totalM = totalZen / 1000000;
+      const totalThb = totalM * currentRate;
+
+      document.getElementById('itemTotalZen').innerText = `${Math.round(totalZen).toLocaleString()} Zen (${Number(totalM.toFixed(4))}M)`;
+      document.getElementById('itemTotalThb').innerText = Number(totalThb.toFixed(2)).toLocaleString();
+    }
+
+    function copyItemSummary() {
+      const name = document.getElementById('itemName').value.trim() || 'ไอเทมในเกม';
+      const qty = document.getElementById('itemQty').value;
+      const zenText = document.getElementById('itemTotalZen').innerText;
+      const thbText = document.getElementById('itemTotalThb').innerText;
+
+      const msg = `สรุปรายการ: ${name} (จำนวน ${qty} ชิ้น)\nราคาในเกม: ${zenText}\nคิดเป็นเงินโอน: ${thbText} บาท (เรท 1M=${currentRate}บ.)`;
+      
+      navigator.clipboard.writeText(msg);
+      const btn = document.getElementById('copyBtn');
+      btn.innerText = 'คัดลอกเรียบร้อยแล้ว!';
+      setTimeout(() => btn.innerText = 'คัดลอกข้อความสรุปราคาส่งลูกค้า', 2000);
+    }
+
+    function resetAll() {
+      document.getElementById('zenInput').value = '';
+      document.getElementById('thbInput').value = '';
+      document.getElementById('exactZen').innerText = '0';
+      document.getElementById('exactM').innerText = '0';
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemQty').value = '1';
+      calcItem();
+    }
+
+    // คำนวณค่าเริ่มต้น 200k ตอนเปิดหน้าเว็บ
+    calcItem();
+  </script>
+</body>
+</html>
