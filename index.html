@@ -3,108 +3,334 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>คำนวณเรทเงิน & ราคาไอเทม Zone4</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Zone4 Calculator | แลก Zen และคำนวณราคาไอเทม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Noto Sans Thai", system-ui, sans-serif;
+      color: #fff3e8;
+      background: #110f0f;
+      --accent: #ff9b42;
+      --accent-hover: #ffb66f;
+      --accent-ink: #221209;
+      --accent-surface: #382217;
+      --surface: #211a18;
+      --control: #191413;
+      --muted: #cebbb0;
+      --line: #533b30;
+      --control-line: #956e58;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      margin: 0;
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: clamp(1rem, 6vw, 4rem);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -1.5rem;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, #110d0bb3, #110d0b84 48%, #110d0bc9),
+        url("assets/zone4-max-background.png") center / cover no-repeat;
+      filter: blur(.35rem);
+    }
+
+    .calculator {
+      width: min(100%, 48rem);
+    }
+
+    .heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 1.6rem;
+      padding-top: 1.25rem;
+      border-top: 2px solid var(--accent);
+      text-shadow: 0 .15rem .6rem #000;
+    }
+
+    h1 {
+      font-family: "Barlow Condensed", "Noto Sans Thai", sans-serif;
+      font-size: clamp(2.7rem, 8vw, 4.75rem);
+      font-style: italic;
+      font-weight: 800;
+      line-height: .97;
+      margin: 0 0 .65rem;
+      letter-spacing: .015em;
+      text-transform: uppercase;
+    }
+
+    h1 span, #rateDisplay { color: var(--accent); }
+
+    .subtitle, .field-note {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .rate-label {
+      display: block;
+      font-size: .875rem;
+      font-weight: 600;
+      margin-bottom: .25rem;
+    }
+
+    .rate-control { width: 10rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: .35rem 1.25rem .35rem .35rem;
+      box-shadow: 0 1.2rem 3rem #000a;
+      padding: clamp(1rem, 4vw, 2rem);
+    }
+
+    .modes, .fields, .presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem;
+    }
+
+    .modes {
+      background: var(--control);
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      padding: .3rem;
+      gap: .3rem;
+      margin-bottom: 1.5rem;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      min-height: 2.75rem;
+      border: 1px solid transparent;
+      border-radius: .35rem;
+      color: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode { background: transparent; color: var(--muted); }
+    .mode:hover { color: var(--accent-hover); }
+
+    .mode[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .field, .fields > * { min-width: 0; }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: .35rem;
+    }
+
+    .control { position: relative; }
+
+    input {
+      display: block;
+      width: 100%;
+      min-height: 3rem;
+      border: 1px solid var(--control-line);
+      border-radius: .35rem;
+      padding: .55rem .75rem;
+      background: var(--control);
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input::placeholder { color: #bfaa9d; opacity: 1; }
+    .control input { padding-inline-end: 4.2rem; }
+
+    .unit {
+      position: absolute;
+      inset-inline-end: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 600;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .field-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem .75rem;
+      font-size: .875rem;
+      margin-top: .35rem;
+      overflow-wrap: anywhere;
+    }
+
+    .optional { color: var(--muted); font-size: .875rem; font-weight: 400; }
+    .field-note strong { color: var(--accent); }
+
+    .presets {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: .35rem;
+      margin-top: .9rem;
+    }
+
+    .preset {
+      padding-inline: .15rem;
+      background: var(--control);
+      border-color: var(--line);
+      font-size: .875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset:hover, .reset:hover { background: var(--accent-surface); }
+    .item-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .item-name { margin-bottom: .9rem; }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .4rem 1rem;
+      margin-block: 1rem .75rem;
+      padding: 1rem;
+      border-inline-start: .2rem solid var(--accent);
+      border-radius: .35rem;
+      background: var(--accent-surface);
+      overflow-wrap: anywhere;
+    }
+
+    .summary p { margin: 0; }
+    .summary-label { color: var(--muted); }
+    .summary-total { color: var(--accent); font-weight: 700; }
+    .summary-total strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+
+    .copy {
+      min-width: 100%;
+      padding: .55rem 1rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .copy:hover { background: var(--accent-hover); }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid var(--line);
+      margin-top: 1.25rem;
+      padding-top: .65rem;
+    }
+
+    .reset { padding-inline: .75rem; background: transparent; color: var(--muted); }
+
+    @media (max-width: 35rem) {
+      .exchange-fields { grid-template-columns: minmax(0, 1fr); }
+      .exchange-fields .field + .field { margin-top: .25rem; }
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+<body>
+  <main class="calculator">
+    <header class="heading">
+      <div>
+        <h1><span>Zone4</span> Calculator</h1>
+        <p class="subtitle">1,000,000 Zen = <strong id="rateDisplay">150</strong> บาท</p>
+      </div>
+      <div class="rate-control">
+        <label for="rateInput" class="rate-label">เรทแลกเงิน</label>
+        <div class="control">
+          <input type="number" id="rateInput" value="150" step="any" inputmode="decimal" oninput="recalcAll()" aria-describedby="rateUnit">
+          <span class="unit" id="rateUnit">บาท / 1M</span>
+        </div>
+      </div>
+    </header>
 
-  <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md shadow-xl">
-    <h1 class="text-2xl font-bold text-center text-amber-400 mb-1">Zone4 Calculator</h1>
-    <p class="text-center text-slate-400 text-sm mb-5">เรทปัจจุบัน: 1M (1,000,000 Zen) = <span id="rateDisplay">150</span> บาท</p>
+    <div class="card">
+      <div class="modes" role="group" aria-label="โหมดคำนวณ">
+        <button type="button" id="tabZen" class="mode" aria-controls="sectionZen" aria-pressed="true" onclick="switchTab('zen')">แลกเงิน Zen</button>
+        <button type="button" id="tabItem" class="mode" aria-controls="sectionItem" aria-pressed="false" onclick="switchTab('item')">ราคาไอเทม</button>
+      </div>
 
-    <!-- ตั้งค่าเรทราคา -->
-    <div class="mb-5 bg-slate-900/70 p-3 rounded-xl border border-slate-700 flex justify-between items-center">
-      <label class="text-sm text-slate-300">เรทเงิน M (บาท / 1M):</label>
-      <input type="number" id="rateInput" value="150" oninput="recalcAll()" 
-        class="w-24 bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-right text-amber-400 font-semibold focus:outline-none focus:border-amber-400">
+      <section id="sectionZen" aria-labelledby="tabZen">
+        <div class="fields exchange-fields">
+          <div class="field">
+            <label for="zenInput">เงินในเกม</label>
+            <div class="control">
+              <input type="text" id="zenInput" placeholder="เช่น 50k หรือ 1.5m" oninput="calcFromZen()" aria-describedby="zenTotals">
+              <span class="unit" aria-hidden="true">ZEN</span>
+            </div>
+            <p class="field-note" id="zenTotals">
+              <span><strong id="exactZen">0</strong> Zen</span>
+              <span><strong id="exactM">0</strong> M</span>
+            </p>
+            <div class="presets" role="group" aria-label="จำนวน Zen ที่ใช้บ่อย">
+              <button type="button" class="preset" onclick="setQuickZen('50000')">50K</button>
+              <button type="button" class="preset" onclick="setQuickZen('100000')">100K</button>
+              <button type="button" class="preset" onclick="setQuickZen('200000')">200K</button>
+              <button type="button" class="preset" onclick="setQuickZen('500000')">500K</button>
+              <button type="button" class="preset" onclick="setQuickZen('1000000')">1M</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="thbInput">เงินบาท</label>
+            <div class="control">
+              <input type="number" id="thbInput" placeholder="เช่น 30" step="any" inputmode="decimal" oninput="calcFromThb()">
+              <span class="unit" aria-hidden="true">THB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sectionItem" aria-labelledby="tabItem" hidden>
+        <div class="field item-name">
+          <label for="itemName">ชื่อไอเทม <span class="optional">(ไม่บังคับ)</span></label>
+          <input type="text" id="itemName" placeholder="เช่น กล่องสุ่ม">
+        </div>
+
+        <div class="fields item-fields">
+          <div class="field">
+            <label for="itemPrice">ราคาต่อชิ้น (Zen)</label>
+            <input type="text" id="itemPrice" value="200k" placeholder="เช่น 200k" oninput="calcItem()">
+          </div>
+          <div class="field">
+            <label for="itemQty">จำนวน (ชิ้น)</label>
+            <input type="number" id="itemQty" value="1" min="1" inputmode="numeric" oninput="calcItem()">
+          </div>
+        </div>
+
+        <div class="summary">
+          <p><span class="summary-label">ราคารวม</span> <strong id="itemTotalZen">200,000 Zen (0.2M)</strong></p>
+          <p class="summary-total"><strong id="itemTotalThb">30</strong> บาท</p>
+        </div>
+        <button type="button" class="copy" onclick="copyItemSummary()" id="copyBtn">คัดลอกข้อความสรุปราคาส่งลูกค้า</button>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="reset" onclick="resetAll()">ล้างค่าทั้งหมด</button>
+      </div>
     </div>
-
-    <!-- แถบเลือกโหมด -->
-    <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl mb-5 border border-slate-700">
-      <button id="tabZen" onclick="switchTab('zen')" class="py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-900 transition">
-        คำนวณแลกเงิน (Zen/THB)
-      </button>
-      <button id="tabItem" onclick="switchTab('item')" class="py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition">
-        คำนวณราคาสินค้า/ไอเทม
-      </button>
-    </div>
-
-    <!-- ================= โหมด 1: คำนวณแลกเงิน ================= -->
-    <div id="sectionZen">
-      <div class="mb-4">
-        <label class="block text-sm font-medium text-slate-300 mb-1">จำนวนเงินในเกม (ใส่เลขเต็ม หรือ K / M)</label>
-        <div class="relative">
-          <input type="text" id="zenInput" placeholder="เช่น 200000, 50k, 1.5m" oninput="calcFromZen()"
-            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-lg text-white focus:outline-none focus:border-amber-400">
-          <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-semibold">ZEN</span>
-        </div>
-        <div class="flex justify-between text-xs text-slate-400 mt-1.5 px-1">
-          <span>ยอดเต็ม: <span id="exactZen" class="text-slate-200 font-medium">0</span> Zen</span>
-          <span>คิดเป็น: <span id="exactM" class="text-amber-400 font-medium">0</span> M</span>
-        </div>
-      </div>
-
-      <!-- ปุ่มลัดหลักหมื่น หลักแสน หลักล้าน -->
-      <div class="grid grid-cols-5 gap-1.5 mb-5">
-        <button onclick="setQuickZen('50000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">50K</button>
-        <button onclick="setQuickZen('100000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">100K</button>
-        <button onclick="setQuickZen('200000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">200K</button>
-        <button onclick="setQuickZen('500000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">500K</button>
-        <button onclick="setQuickZen('1000000')" class="bg-slate-700 hover:bg-slate-600 py-1.5 rounded-lg text-xs font-medium transition">1M</button>
-      </div>
-
-      <div class="mb-5">
-        <label class="block text-sm font-medium text-slate-300 mb-1">จำนวนเงินนอก (บาท)</label>
-        <div class="relative">
-          <input type="number" id="thbInput" placeholder="เช่น 30 หรือ 150" step="any" oninput="calcFromThb()"
-            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-lg text-emerald-400 font-semibold focus:outline-none focus:border-emerald-400">
-          <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-semibold">THB</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= โหมด 2: คำนวณราคาสินค้า ================= -->
-    <div id="sectionItem" class="hidden">
-      <div class="mb-3">
-        <label class="block text-sm font-medium text-slate-300 mb-1">ชื่อไอเทม / สินค้า (ไม่บังคับ)</label>
-        <input type="text" id="itemName" placeholder="เช่น ชุดเซ็ต, กล่องสุ่ม, หินตีบวก" oninput="calcItem()"
-          class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-      </div>
-
-      <div class="grid grid-cols-3 gap-3 mb-4">
-        <div class="col-span-2">
-          <label class="block text-sm font-medium text-slate-300 mb-1">ราคาในเกม (ต่อชิ้น)</label>
-          <input type="text" id="itemPrice" value="200k" placeholder="เช่น 200k หรือ 200000" oninput="calcItem()"
-            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-base text-white focus:outline-none focus:border-amber-400">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-300 mb-1">จำนวน (ชิ้น)</label>
-          <input type="number" id="itemQty" value="1" min="1" oninput="calcItem()"
-            class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3 py-2.5 text-base text-center text-white focus:outline-none focus:border-amber-400">
-        </div>
-      </div>
-
-      <!-- กล่องสรุปราคาสินค้า -->
-      <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-4 mb-5">
-        <div class="flex justify-between text-sm text-slate-400 mb-1">
-          <span>ราคาในเกมรวม:</span>
-          <span id="itemTotalZen" class="text-slate-200 font-medium">200,000 Zen (0.2M)</span>
-        </div>
-        <div class="flex justify-between items-baseline mt-2 pt-2 border-t border-slate-800">
-          <span class="text-sm text-slate-300">คิดเป็นเงินนอก:</span>
-          <span class="text-2xl font-bold text-emerald-400"><span id="itemTotalThb">30</span> <span class="text-sm font-normal">บาท</span></span>
-        </div>
-      </div>
-
-      <button onclick="copyItemSummary()" id="copyBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-sm font-semibold mb-2 transition">
-        คัดลอกข้อความสรุปราคาส่งลูกค้า
-      </button>
-    </div>
-
-    <button onclick="resetAll()" class="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 py-2 rounded-xl text-sm font-medium transition mt-1">
-      ล้างค่าทั้งหมด
-    </button>
-  </div>
+  </main>
 
   <script>
     let currentRate = 150;
@@ -129,16 +355,10 @@
 
     function switchTab(tab) {
       const isZen = tab === 'zen';
-      document.getElementById('sectionZen').classList.toggle('hidden', !isZen);
-      document.getElementById('sectionItem').classList.toggle('hidden', isZen);
-
-      document.getElementById('tabZen').className = isZen 
-        ? 'py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-900 transition'
-        : 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
-      
-      document.getElementById('tabItem').className = !isZen 
-        ? 'py-2 rounded-lg text-sm font-semibold bg-amber-500 text-slate-900 transition'
-        : 'py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-white transition';
+      document.getElementById('sectionZen').hidden = !isZen;
+      document.getElementById('sectionItem').hidden = isZen;
+      document.getElementById('tabZen').setAttribute('aria-pressed', isZen);
+      document.getElementById('tabItem').setAttribute('aria-pressed', !isZen);
     }
 
     function recalcAll() {
